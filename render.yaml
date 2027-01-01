@@ -1,0 +1,124 @@
+# Seven services, one per origin. See README, Deploy.
+envVarGroups:
+  - name: keystone-origins
+    envVars:
+      - key: KEYSTONE_ORIGIN_KEYSTONE
+        value: https://keystone-aldervale.onrender.com
+      - key: KEYSTONE_ORIGIN_HEALTH
+        value: https://keystone-health.onrender.com
+      - key: KEYSTONE_ORIGIN_LANDLORD
+        value: https://keystone-landlord.onrender.com
+      - key: KEYSTONE_ORIGIN_INSURER
+        value: https://keystone-insurer.onrender.com
+      - key: KEYSTONE_ORIGIN_MARKET
+        value: https://keystone-market.onrender.com
+      - key: KEYSTONE_ORIGIN_COUNCIL
+        value: https://keystone-council.onrender.com
+      - key: KEYSTONE_ORIGIN_COMMISSARY
+        value: https://keystone-commissary.onrender.com
+      - key: NODE_VERSION
+        value: "22"
+
+services:
+  - type: web
+    name: keystone-aldervale
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node build/server/serve.js
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: keystone-origins
+      - key: KEYSTONE_SITE
+        value: keystone
+      - key: KEYSTONE_LLM_API_KEY
+        sync: false
+      - key: KEYSTONE_LLM_MODEL
+        sync: false
+      - key: KEYSTONE_LLM_BASE_URL
+        sync: false
+  - type: web
+    name: keystone-health
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node build/server/serve.js
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: keystone-origins
+      - key: KEYSTONE_SITE
+        value: health
+      - key: KEYSTONE_STAFF_CODE_HEALTH
+        generateValue: true
+  - type: web
+    name: keystone-landlord
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node build/server/serve.js
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: keystone-origins
+      - key: KEYSTONE_SITE
+        value: landlord
+      - key: KEYSTONE_STAFF_CODE_LANDLORD
+        generateValue: true
+  - type: web
+    name: keystone-insurer
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node build/server/serve.js
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: keystone-origins
+      - key: KEYSTONE_SITE
+        value: insurer
+      - key: KEYSTONE_STAFF_CODE_INSURER
+        generateValue: true
+  - type: web
+    name: keystone-market
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node build/server/serve.js
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: keystone-origins
+      - key: KEYSTONE_SITE
+        value: market
+      - key: KEYSTONE_STAFF_CODE_MARKET
+        generateValue: true
+  - type: web
+    name: keystone-council
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node build/server/serve.js
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: keystone-origins
+      - key: KEYSTONE_SITE
+        value: council
+      - key: KEYSTONE_STAFF_CODE_COUNCIL
+        generateValue: true
+  - type: web
+    name: keystone-commissary
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node build/server/serve.js
+    healthCheckPath: /healthz
+    envVars:
+      - fromGroup: keystone-origins
+      - key: KEYSTONE_SITE
+        value: commissary
+      - key: KEYSTONE_STAFF_CODE_COMMISSARY
+        generateValue: true

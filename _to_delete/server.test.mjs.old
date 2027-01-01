@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { start } from "../build/server/serve.js";
+import { ORIGINS } from "../build/server/origins.js";
+
+// node:http, so that the Origin and Host headers are exactly what each test says.
+function call(site, path, { method = "GET", body, origin, host } = {}) {
+  const url = new URL(path, ORIGINS[site]);
+  const headers = { Host: host ?? url.host };
+  if (origin) headers.Origin = origin;
+  if (body) headers["Content-Type"] = "application/json";
+  return new Promise((resolve, reject) => {
+    const req = request({ host: "127.0.0.1", port: url.port, path, method, headers }, (res) => {
+      let text = "";
+      res.on("data", (chunk) => (text += chunk));
+      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, json: () => JSON.parse(text) }));
+    });
+    req.on("error", reject);
+    req.end(body ? JSON.stringify(body) : undefined);
+  });
+}
+
+let data;
+let server;
+before(async () => {
+  data = await mkdtemp(join(tmpdir(), "keystone-"));
+  server = await start({ data });
+});
+after(async () => {
+  await server.stop();
+  await rm(data, { recursive: true, force: true });
+});
+
+const post = (site, path, body, origin = ORIGINS[site]) => call(site, path, { method: "POST", body, origin });
+
+test("manifests are public across origins; records are not", async () => {
+  assert.equal((await call("landlord", "/agent-manifest.json")).headers["access-control-allow-origin"], "*");
+  assert.equal((await call("landlord", "/api/contract")).headers["access-control-allow-origin"], undefined);
+});
+
+test("only the organisation's own origin can change its records, and approval persists", async () => {
+  const body = { permitId: "landlord.issue-noc", summary: "please" };
+  assert.equal((await post("landlord", "/api/requests", body, ORIGINS.keystone)).status, 403);
+  const created = (await post("landlord", "/api/requests", body)).json();
+  assert.equal(created.status, "pending");
+  assert.equal((await post("landlord", "/api/requests", body)).json().requestId, created.requestId);
+  const decide = `/api/requests/${created.requestId}/decision`;
+  assert.equal((await post("landlord", decide, { decision: "approved" }, ORIGINS.keystone)).status, 403);
+  assert.equal((await post("market", decide, { decision: "approved" })).status, 409);
+  assert.equal((await post("landlord", decide, { decision: "approved" })).status, 200);
+  assert.equal((await post("landlord", decide, { decision: "rejected" })).status, 409);
+  await server.stop();
+  server = await start({ data });
+  const contract = (await call("landlord", "/api/contract")).json();
+  assert.equal(contract.permits.find((p) => p.id === "landlord.issue-noc").status, "approved");
+});
+
+test("an organisation cannot be asked for another's permit", async () => {
+  assert.equal((await post("market", "/api/requests", { permitId: "landlord.issue-noc", summary: "x" })).status, 400);
+});
+
+test("a foreign Host name and path escapes are refused", async () => {
+  assert.equal((await call("keystone", "/", { host: "evil.example" })).status, 421);
+  assert.equal((await call("keystone", "/..%2f..%2fpackage.json")).status, 404);
+});

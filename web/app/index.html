@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23bd432c' d='M2 2.5h12l-2.5 11h-7z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <p class="brand"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 2.5h12l-2.5 11h-7z"/></svg>Keystone</p>
+  <p class="where"><span class="place" id="place"></span><a id="leave" href="./" hidden>Start over</a></p>
+</header>
+<main id="app" data-phase="idle" data-view="home">
+  <section id="home">
+    <h1><span>Big plans.</span> <span>Hidden constraints.</span> <span>Find your way through.</span></h1>
+    <p class="lede">Keystone finds which independent organisations have a say in your goal, reads their rules with your consent, identifies what stands in the way and calculates the smallest sets of permissions that could unlock it.</p>
+    <form id="open-form">
+      <label for="open-text">What are you trying to make happen?</label>
+      <div class="ask-line">
+        <input id="open-text" maxlength="400" autocomplete="off" placeholder="Describe your goal in a sentence">
+        <button class="primary">See what can be checked</button>
+      </div>
+    </form>
+    <div id="examples" class="examples">
+      <span>For example</span>
+      <button type="button" class="text">Start a small food business</button>
+      <button type="button" class="text">Host a concert in a public park</button>
+      <button type="button" class="text">Rent out a spare room</button>
+      <button type="button" class="text">Open a tutoring centre at home</button>
+    </div>
+    <div id="coverage" aria-live="polite"></div>
+    <div class="explore">
+      <h2>Explore a demonstration</h2>
+      <p class="note">Keystone only gives a verdict where it can read the policies involved. Today that means the demonstrations listed here, which use simulated organisations.</p>
+      <ul id="demos"></ul>
+    </div>
+  </section>
+
+  <section id="goal-section" hidden>
+    <h1 id="scenario-name"></h1>
+    <p class="lede">Name your goal. Keystone asks every organisation with a say, reads their rules, and shows what stands in the way and what to ask for.</p>
+    <div class="case">
+      <p class="scenario" id="scenario-prompt"></p>
+      <div class="goals" id="goals" role="radiogroup" aria-label="Goal"></div>
+      <form id="goal-form">
+        <label for="goal-text" class="hide">Or say it in your own words</label>
+        <input id="goal-text" maxlength="400">
+        <button>Read my sentence</button>
+      </form>
+      <div id="goal-reading" aria-live="polite"></div>
+      <div id="questions-before"><div id="questions" class="questions"></div></div>
+      <div class="start">
+        <button id="read" class="primary" data-agent-check="start">Investigate my goal</button>
+        <span id="status" role="status"></span>
+      </div>
+      <p class="mode" id="mode"></p>
+    </div>
+  </section>
+
+  <section id="field" hidden>
+    <h2 id="field-title">Who may have a say</h2>
+    <p class="note">Each organisation runs its own site and keeps its own record. Keystone can read and ask. It cannot approve.</p>
+    <div class="field">
+      <div id="orgs" class="trail"></div>
+      <aside id="investigation" hidden>
+        <h3>Case notes</h3>
+        <ol id="steps" class="notes" aria-live="polite"></ol>
+        <p id="agent-note" class="notice" hidden></p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="verdict-section" hidden>
+    <div id="changes" class="changes" hidden></div>
+    <div id="verdict"></div>
+    <p id="ask" class="ask" hidden></p>
+    <div id="questions-after"></div>
+    <p id="more" class="ask" hidden></p>
+    <h3>Every way to do it</h3>
+    <p class="note">Choose one to see what blocks it and the way through.</p>
+    <div id="options" class="ways"></div>
+  </section>
+
+  <section id="detail-section" hidden>
+    <h2 id="detail-title"></h2>
+    <div id="conflict"></div>
+    <h3 id="ways-heading">Ways through</h3>
+    <p class="note">Each way is a smallest set of approvals: drop any one and it no longer works. Bars show what can run side by side. Days and fees are the organisations’ own stated figures.</p>
+    <div id="repairs" class="paths"></div>
+    <h3>Map of constraints</h3>
+    <p class="note">Point at a box to trace its chain. Select it to read the rule.</p>
+    <div id="graph"></div>
+    <dl class="legend">
+      <div><dt>Rule</dt><dd>what an organisation says must, or must not, be so</dd></div>
+      <div><dt>Blocker</dt><dd>a rule, or a missing yes, in your way today</dd></div>
+      <div><dt>Permission</dt><dd>something you can ask an organisation for</dd></div>
+      <div><dt>Approval</dt><dd>its yes, good only for the terms you asked under</dd></div>
+    </dl>
+  </section>
+
+  <section id="impact-section" hidden>
+    <details>
+      <summary>Which rules matter most?</summary>
+      <p class="note">A what-if computed by the solver, not a permission anyone has given.</p>
+      <ol id="impact" class="impact"></ol>
+    </details>
+  </section>
+
+  <section id="own-section" hidden>
+    <h2>Try a rule of your own</h2>
+    <p class="note">One sentence. You see how it was read, and nothing is added until you confirm.</p>
+    <label for="rule-text">One rule, in plain words</label>
+    <textarea id="rule-text" maxlength="400"></textarea>
+    <div class="row"><button id="interpret">Suggest a reading</button></div>
+    <div id="proposal" aria-live="polite"></div>
+    <div id="own-rules" class="cards"></div>
+  </section>
+
+  <section id="log-section">
+    <details>
+      <summary>Activity log</summary>
+      <ol id="log" class="log"><li class="empty">Nothing has been contacted yet.</li></ol>
+    </details>
+  </section>
+</main>
+
+<dialog id="consent">
+  <h3 id="consent-title"></h3>
+  <p>Keystone wants to contact <code id="consent-origin"></code> with this request:</p>
+  <blockquote id="consent-request"></blockquote>
+  <form method="dialog" class="row">
+    <button value="always" class="primary">Allow for this session</button>
+    <button value="allow">Allow once</button>
+    <button value="decline" class="quiet">Decline</button>
+  </form>
+</dialog>
+
+<dialog id="popup-prompt">
+  <h3 id="popup-title"></h3>
+  <p>A small window from <code id="popup-origin"></code> will open so that <strong>their</strong> site records the request. It cannot approve anything.</p>
+  <div class="row">
+    <button id="popup-open" class="primary">Open their window</button>
+    <button id="popup-cancel" class="quiet">Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="rule">
+  <h3 id="rule-title"></h3>
+  <p id="rule-description"></p>
+  <dl id="rule-details"></dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script type="module" src="app/main.js"></script>
+</body>
+</html>

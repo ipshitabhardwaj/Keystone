@@ -1,0 +1,24 @@
+{
+  "name": "keystone",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('build',{recursive:true,force:true})\" && tsc -p tsconfig.json && node --env-file-if-exists=.env scripts/build.mjs",
+    "start": "npm run build && node --env-file-if-exists=.env build/server/serve.js",
+    "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
+    "e2e": "npm run build && python e2e/run.py",
+    "reset": "node scripts/reset.mjs",
+    "e2e:https": "npm run build && python e2e/https.py",
+    "wake": "node --env-file-if-exists=.env scripts/wake.mjs",
+    "check:deploy": "node --env-file-if-exists=.env scripts/check-deploy.mjs",
+    "e2e:model": "python e2e/real_model.py"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.19.1"
+  }
+}

@@ -1,0 +1,35 @@
+/** The shared fact names and the demo goals. No result is stored here. */
+import type { Goal, VocabularyFact } from "./contract.js";
+
+export const VOCABULARY: VocabularyFact[] = [
+  { id: "sell.market_stall", label: "Sell at the farmers' market", kind: "choice" },
+  { id: "sell.home_pickup", label: "Sell by home pickup", kind: "choice" },
+  { id: "sell.shipping", label: "Sell by post", kind: "choice" },
+  { id: "sell.retail_store", label: "Sell through a shop", kind: "choice" },
+  { id: "make.home_kitchen", label: "Bake in your own kitchen", kind: "choice" },
+  { id: "make.shared_kitchen", label: "Bake in a shared kitchen", kind: "choice" },
+  { id: "you.rents_home", label: "You rent your home", kind: "circumstance" },
+  { id: "you.high_volume", label: "You bake more than 40 loaves a week", kind: "circumstance" },
+  { id: "has.food_certificate", label: "Food handler certificate", kind: "obtainable" },
+  { id: "has.product_liability", label: "Product liability insurance", kind: "obtainable" },
+  { id: "has.home_kitchen_policy", label: "Home-kitchen insurance policy", kind: "obtainable" },
+];
+
+export const CHANNELS = ["sell.market_stall", "sell.home_pickup", "sell.shipping", "sell.retail_store"];
+export const KITCHENS = ["make.home_kitchen", "make.shared_kitchen"];
+
+/** One option for each way of pairing a sales channel with a place to bake. */
+export function goalFor(id: string, label: string, channels: string[], kitchens: string[], together = false): Goal {
+  const sales = together ? (channels.length ? [channels] : []) : channels.map((c) => [c]);
+  return { id, label, anyOf: sales.flatMap((s) => kitchens.map((k) => [...s, k])) };
+}
+
+export const GOALS: Goal[] = [
+  goalFor("any", "Sell my sourdough, any legal way", CHANNELS, KITCHENS),
+  goalFor("market", "Have a market stall", ["sell.market_stall"], KITCHENS),
+  goalFor("home", "Do it all from my own kitchen", CHANNELS, ["make.home_kitchen"]),
+  goalFor("market-and-pickup", "Market stall and home pickup", ["sell.market_stall", "sell.home_pickup"], KITCHENS, true),
+];
+
+/** The preloaded story: a tenant who has not said how much they bake. */
+export const DEFAULT_ANSWERS: Record<string, boolean> = { "you.rents_home": true };

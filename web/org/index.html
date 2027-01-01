@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="org">
+<header class="masthead">
+  <p class="brand">Staff console</p>
+  <a id="keystone" href="#">Open Keystone</a>
+</header>
+<main>
+  <section>
+    <h1 id="name">Staff console</h1>
+    <p class="note" id="role">Loading</p>
+  </section>
+  <p class="notice">Simulated organisation. Published rules are open to anyone. Requests and decisions need this organisation's staff access code.</p>
+  <section id="signin" hidden>
+    <h2>Staff sign-in</h2>
+    <form id="login" class="row">
+      <label for="code">Access code</label>
+      <input id="code" type="password" autocomplete="current-password" required>
+      <button class="primary">Sign in</button>
+    </form>
+    <p id="login-error" class="note" role="alert"></p>
+  </section>
+  <section id="staff" hidden>
+    <h2>Requests waiting for this organisation</h2>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <div id="inbox"></div>
+    <h2>Policy and availability</h2>
+    <div id="policy" class="card"></div>
+  </section>
+  <section>
+    <h2>Published rules</h2>
+    <div id="rules" class="cards"></div>
+  </section>
+  <div id="staff-tools" class="row" hidden>
+    <button id="reset" class="quiet">Reset this organisation's demo data</button>
+    <button id="logout" class="quiet">Sign out</button>
+  </div>
+</main>
+<script type="module" src="console.js"></script>
+</body>
+</html>
